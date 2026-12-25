@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Calculator</title>
+<meta name="description" content="A calculator with scientific functions, graphs, plain-English sums, EMI, GST, age and unit tools.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f3fa0'/><path d='M8 12h16M8 20h16' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+<script>
+  // Set the theme before the page draws, to avoid a flash.
+  (function () {
+    var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Smart Calculator</h1>
+  <div class="settings">
+    <label>Commas <select id="grouping"><option value="in">1,00,000</option><option value="us">100,000</option></select></label>
+    <button id="theme" type="button"></button>
+  </div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" id="tab-calc" aria-controls="calc" aria-selected="true">Calculator</button>
+  <button role="tab" id="tab-graph" aria-controls="graph" aria-selected="false" tabindex="-1">Graph</button>
+  <button role="tab" id="tab-money" aria-controls="money" aria-selected="false" tabindex="-1">Everyday</button>
+  <button role="tab" id="tab-units" aria-controls="units" aria-selected="false" tabindex="-1">Units</button>
+</div>
+
+<main>
+<section id="calc" role="tabpanel" aria-labelledby="tab-calc" class="calc">
+  <div class="page">
+    <div class="work" id="history" tabindex="0" aria-label="Earlier sums"></div>
+    <div class="now">
+      <label class="sr" for="expr">Sum, or a question in plain English</label>
+      <input id="expr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Try 18% GST on 2500">
+      <div class="answer"><output id="result" for="expr"></output><svg id="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4 Q60 1 198 4"/><path pathLength="1" d="M4 11 Q90 8 194 11"/></svg></div>
+      <p id="note" role="status"></p>
+    </div>
+  </div>
+  <div class="pad">
+    <div class="modes">
+      <button type="button" id="angle"></button>
+      <button type="button" id="sci" aria-pressed="false" aria-controls="scikeys">Scientific</button>
+      <button type="button" id="words">Type words</button>
+      <button type="button" id="copy">Copy answer</button>
+    </div>
+    <div class="keys sci" id="scikeys" hidden></div>
+    <div class="keys" id="keys"></div>
+  </div>
+</section>
+
+<section id="graph" role="tabpanel" aria-labelledby="tab-graph" class="graph" hidden>
+  <form id="functions">
+    <label><i style="background:var(--g0)"></i>y = <input value="x^2 - 4" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+    <label><i style="background:var(--g1)"></i>y = <input value="3sin(x)" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+    <label><i style="background:var(--g2)"></i>y = <input value="" placeholder="add another" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+    <p id="graph-note" role="status"></p>
+    <p class="hint">Angles are in radians here. Drag to move, scroll or pinch to zoom, and point at a curve to read it.</p>
+    <div class="row"><button type="button" id="zoom-in">Zoom in</button><button type="button" id="zoom-out">Zoom out</button><button type="button" id="zoom-reset">Reset view</button></div>
+  </form>
+  <div class="plot"><canvas id="canvas" tabindex="0" role="img" aria-label="Graph. Use arrow keys to move, plus and minus to zoom."></canvas><div id="trace" hidden></div></div>
+</section>
+
+<section id="money" role="tabpanel" aria-labelledby="tab-money" class="tools" hidden>
+  <form data-tool="emi"><h2>Loan EMI</h2>
+    <label>Loan amount (₹) <input type="number" name="p" value="500000" min="1" max="1000000000000" step="any"></label>
+    <label>Interest a year (%) <input type="number" name="r" value="9" min="0" max="100" step="any"></label>
+    <label>Years <input type="number" name="y" value="5" min="0.1" max="50" step="any"></label>
+    <dl></dl><div class="split" aria-hidden="true"><b></b></div></form>
+  <form data-tool="gst"><h2>GST</h2>
+    <label>Amount (₹) <input type="number" name="a" value="2500" min="0" max="1000000000000" step="any"></label>
+    <label>Rate (%) <input type="number" name="r" value="18" min="0" max="100" step="any"></label>
+    <label>The amount <select name="inc"><option value="0">does not include GST</option><option value="1">already includes GST</option></select></label>
+    <dl></dl></form>
+  <form data-tool="discount"><h2>Discount</h2>
+    <label>Price (₹) <input type="number" name="a" value="1999" min="0" max="1000000000000" step="any"></label>
+    <label>Discount (%) <input type="number" name="p" value="20" min="0" max="100" step="any"></label>
+    <dl></dl></form>
+  <form data-tool="age"><h2>Age</h2>
+    <label>Date of birth <input type="date" name="b" value="2005-03-15" min="1800-01-01" max="2200-12-31"></label>
+    <label>Age on <input type="date" name="on" min="1800-01-01" max="2200-12-31"></label>
+    <dl></dl></form>
+</section>
+
+<section id="units" role="tabpanel" aria-labelledby="tab-units" class="units" hidden>
+  <form id="converter">
+    <label>Measure <select name="kind"></select></label>
+    <div class="pair">
+      <label>From <input type="number" name="value" value="1" step="any"><select name="from" aria-label="From unit"></select></label>
+      <button type="button" id="flip">Swap units</button>
+      <div class="to"><label>To <select name="to"></select></label><output id="converted"></output></div>
+    </div>
+    <h2>In every unit</h2>
+    <dl id="all-units"></dl>
+  </form>
+</section>
+</main>
+<script src="js/engine.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/phrases.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
